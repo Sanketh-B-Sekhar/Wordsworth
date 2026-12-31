@@ -303,13 +303,34 @@ mod help_tests {
 }
 
 #[test]
-fn install_command_prints_progress() {
-    print_help();
+fn install_command_reports_failure_when_no_releases() {
+    // Installation must not report success unless the real installer succeeds.
+    // Upstream repositories have no published releases, so install must fail
+    // with "no release metadata" rather than fabricating a successful install.
+    let args = vec![
+        "wordsworth".to_string(),
+        "install".to_string(),
+        "lipogram".to_string(),
+        "--version".to_string(),
+        "1.0.0".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(
+        result.is_err(),
+        "Install should fail when no releases are published"
+    );
 }
 
 #[test]
-fn check_command_runs() {
-    print_help();
+fn check_command_verifies_empty_installation() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "check".to_string(),
+        "--install-dir".to_string(),
+        "/tmp/wordsworth_check_test_empty".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok(), "Check should succeed on empty installation");
 }
 
 #[test]
@@ -1092,18 +1113,24 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
 
             println!();
             println!("Activation & Locking:");
-            // Check if we can create the lock directory
-            let lock_test = install_dir_path.join(".lock_test");
-            let can_create_lock = std::fs::create_dir_all(&lock_test).is_ok();
-            if can_create_lock {
-                let _ = std::fs::remove_dir_all(&lock_test);
-                print_status("PASS", "Can create lock files in installation directory");
+            // Check lock directory capability without writing.
+            // We can only verify the install directory exists and is accessible;
+            // actual writability would require a filesystem mutation, which
+            // doctor must not perform. Report lock capability as unverified
+            // rather than creating test files.
+            let lock_dir_accessible = install_dir_path.exists() && install_dir_path.is_dir();
+            if lock_dir_accessible {
+                print_status(
+                    "WARNING",
+                    "Lock capability unverified (doctor is read-only; write test skipped)",
+                );
+                warnings += 1;
             } else {
                 print_status(
-                    "ERROR",
-                    "Cannot create lock files in installation directory",
+                    "WARNING",
+                    "Installation directory inaccessible; lock capability unverified",
                 );
-                errors += 1;
+                warnings += 1;
             }
 
             // Check platform activation support
