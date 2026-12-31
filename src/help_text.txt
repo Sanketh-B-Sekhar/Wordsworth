@@ -19,6 +19,7 @@ Commands:
   rollback     Rollback to a previously active version (Phase 4.3)
   active       Show active component versions (Phase 4.3)
   history      Show activation history (Phase 4.3)
+  env          Print shell commands to add Wordsworth directories to PATH
   help         Print this help message or help for a specific command
 
 Options:

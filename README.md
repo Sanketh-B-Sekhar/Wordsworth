@@ -38,7 +38,7 @@ wordsworth components info shakespeare
 # List available versions for a component
 wordsworth versions lipogram --available
 
-# Install a specific version (uses release metadata; live GitHub releases not yet published)
+# Install a specific version (live GitHub releases not yet published for upstream repos)
 wordsworth component install lipogram --version 1.0.0
 
 # Check installation status
@@ -47,27 +47,27 @@ wordsworth check
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `install` | Install or update Lipogram and/or Shakespeare |
-| `update` | Check for and install available updates |
-| `check` | Check the current state of the installation |
-| `doctor` | Run diagnostics and report health |
-| `repair` | Repair a corrupted installation |
-| `list` | List installed and available versions |
-| `switch` | Switch between installed versions |
-| `uninstall` | Uninstall Lipogram and/or Shakespeare |
-| `self-update` | Update Wordsworth to the latest version |
-| `components` | List and query registered components (Phase 4.1) |
-| `versions` | List installed and available component versions (Phase 4.2) |
-| `component` | Component version management (Phase 4.2) |
-| `switch` | Switch between installed component versions (Phase 4.3) |
-| `deactivate` | Deactivate a component's active version (Phase 4.3) |
-| `rollback` | Rollback to a previously active version (Phase 4.3) |
-| `active` | Show active component versions (Phase 4.3) |
-| `history` | Show activation history (Phase 4.3) |
-| `env` | Print shell export commands to add Wordsworth components to PATH |
-| `help` | Print help message |
+| Command | Description | Status |
+|---------|-------------|--------|
+| `install` | Install a specific component version using real release discovery | Implemented |
+| `update` | Check for and install available updates | Implemented |
+| `check` | Verify the installation status of all components | Implemented |
+| `doctor` | Run diagnostics and report health | Implemented |
+| `repair` | Repair a corrupted installation | Not implemented |
+| `list` | List installed and available component versions | Implemented |
+| `switch` | Switch between installed component versions | Implemented |
+| `uninstall` | Uninstall a specific component version | Implemented |
+| `self-update` | Update Wordsworth to the latest version | Not implemented |
+| `components` | List and query registered components (Phase 4.1) | Implemented |
+| `versions` | List installed and available component versions (Phase 4.2) | Implemented |
+| `component install` | Install a specific version of a component (Phase 4.2) | Implemented |
+| `component uninstall` | Uninstall a specific version of a component (Phase 4.2) | Implemented |
+| `deactivate` | Deactivate a component's active version (Phase 4.3) | Implemented |
+| `rollback` | Rollback to a previously active version (Phase 4.3) | Implemented |
+| `active` | Show active component versions (Phase 4.3) | Implemented |
+| `history` | Show activation history (Phase 4.3) | Implemented |
+| `env` | Print shell export commands to add Wordsworth components to PATH | Implemented |
+| `help` | Print help message | Implemented |
 
 ### `wordsworth env`
 
@@ -246,6 +246,7 @@ Each release artifact is accompanied by a SHA-256 checksum file
 - **Phase 4.1** (complete): Component identity, component registry, version model, persistent state, management API, CLI `components` subcommand
 - **Phase 4.2** (complete): Component version management, CLI `versions` and `component install/uninstall` subcommands
 - **Phase 4.3** (complete): Component activation, switching, deactivation, rollback, history, per-component locking
+- **Phase 4.10** (complete): Runtime independence (sync `reqwest::blocking` client, no Tokio runtime), final CLI verification, real `install`/`check`/`doctor`/`list`/`uninstall` commands, `env` added to main help
 
 ## License
 

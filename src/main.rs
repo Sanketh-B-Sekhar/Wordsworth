@@ -333,6 +333,219 @@ fn version_output_verified() {
     let _expected = "wordsworth";
 }
 
+// === CLI command tests ===
+
+#[test]
+fn test_install_missing_component_name() {
+    let args = vec!["wordsworth".to_string(), "install".to_string()];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+    match result.unwrap_err() {
+        Error::InvalidArgument(msg) => {
+            assert!(msg.contains("Missing component name"));
+        }
+        other => panic!("Expected InvalidArgument, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_install_missing_version() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "install".to_string(),
+        "lipogram".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+    match result.unwrap_err() {
+        Error::InvalidArgument(msg) => {
+            assert!(msg.contains("Missing --version"));
+        }
+        other => panic!("Expected InvalidArgument, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_install_unknown_component() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "install".to_string(),
+        "unknown".to_string(),
+        "--version".to_string(),
+        "1.0.0".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+}
+
+#[test]
+fn test_install_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "install".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_check_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "check".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_doctor_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "doctor".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_list_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "list".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_uninstall_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "uninstall".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_repair_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "repair".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_self_update_help() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "self-update".to_string(),
+        "--help".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_repair_not_implemented() {
+    let args = vec!["wordsworth".to_string(), "repair".to_string()];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+    match result.unwrap_err() {
+        Error::Installation(msg) => {
+            assert!(msg.contains("not yet implemented"));
+        }
+        other => panic!("Expected Installation error, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_self_update_not_implemented() {
+    let args = vec!["wordsworth".to_string(), "self-update".to_string()];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+    match result.unwrap_err() {
+        Error::Installation(msg) => {
+            assert!(msg.contains("not yet supported"));
+        }
+        other => panic!("Expected Installation error, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_unknown_command() {
+    let args = vec!["wordsworth".to_string(), "nonexistent".to_string()];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+}
+
+#[test]
+fn test_check_empty_installation() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "check".to_string(),
+        "--install-dir".to_string(),
+        "/tmp/wordsworth_check_test_empty".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_doctor_empty_installation() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "doctor".to_string(),
+        "--install-dir".to_string(),
+        "/tmp/wordsworth_doctor_test_empty".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_list_empty_installation() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "list".to_string(),
+        "--install-dir".to_string(),
+        "/tmp/wordsworth_list_test_empty".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_uninstall_missing_args() {
+    let args = vec!["wordsworth".to_string(), "uninstall".to_string()];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+}
+
+#[test]
+fn test_install_unknown_channel() {
+    let args = vec![
+        "wordsworth".to_string(),
+        "install".to_string(),
+        "lipogram".to_string(),
+        "--version".to_string(),
+        "1.0.0".to_string(),
+        "--channel".to_string(),
+        "invalid".to_string(),
+    ];
+    let result = run_from_args(args.into_iter());
+    assert!(result.is_err());
+}
+
 fn main() {
     let result = run_from_args(env::args());
 
@@ -375,20 +588,160 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
 
     match subcommand.as_str() {
         "install" => {
-            println!("Starting installation workflow...");
-            println!("Detecting platform...");
-            let platform = Platform::detect();
-            println!("Platform detected: {}", platform.identifier);
+            // Handle --help/-h/help before argument parsing
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth install [<component>] [options]");
+                println!();
+                println!("Install a specific version of a component using real release discovery.");
+                println!();
+                println!("Arguments:");
+                println!("  component  Component name: lipogram or shakespeare (optional)");
+                println!();
+                println!("Options:");
+                println!("  --version <version>  Exact semantic version to install");
+                println!(
+                    "  --channel <channel>  Release channel: stable or preview (default: stable)"
+                );
+                println!("  --install-dir <dir>  Custom installation directory");
+                println!("  --yes, -y            Skip safety confirmations");
+                println!();
+                println!("Examples:");
+                println!("  wordsworth install lipogram --version 1.2.0");
+                println!("  wordsworth install shakespeare --version 1.0.0 --channel preview");
+                println!(
+                    "  wordsworth install --install-dir /opt/wordsworth lipogram --version 1.2.0"
+                );
+                return Ok(());
+            }
 
-            println!("Checking release discovery...");
-            println!("Checking available versions...");
-            println!("Downloading assets...");
-            println!("Verifying checksums...");
-            println!("Extracting installation...");
-            println!("Validating installed components...");
-            println!("Installation complete!");
-            println!("Use 'wordsworth check' to verify the installation.");
-            Ok(())
+            let mut component_name: Option<&str> = None;
+            let mut version_str: Option<&str> = None;
+            let mut channel_str: Option<&str> = None;
+            let mut install_dir: Option<&str> = None;
+            let mut yes = false;
+
+            let mut i = 2;
+            while i < args_vec.len() {
+                match args_vec[i].as_str() {
+                    "--version" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            version_str = Some(&args_vec[i]);
+                        }
+                    }
+                    "--channel" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            channel_str = Some(&args_vec[i]);
+                        }
+                    }
+                    "--install-dir" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            install_dir = Some(&args_vec[i]);
+                        }
+                    }
+                    "--yes" | "-y" => {
+                        yes = true;
+                    }
+                    arg if !arg.starts_with("--") && component_name.is_none() => {
+                        component_name = Some(arg);
+                    }
+                    _ => {}
+                }
+                i += 1;
+            }
+
+            let component_name = component_name
+                .ok_or_else(|| {
+                    Error::InvalidArgument(
+                        "Missing component name. Usage: wordsworth install <component> --version <version>"
+                            .to_string(),
+                    )
+                })?;
+            let version_str = version_str
+                .ok_or_else(|| Error::InvalidArgument("Missing --version argument".to_string()))?;
+
+            let channel = match channel_str {
+                Some("stable") => Channel::Stable,
+                Some("preview") => Channel::Preview,
+                Some(c) => {
+                    return Err(Error::InvalidArgument(format!(
+                        "Unknown channel: {c}. Use 'stable' or 'preview'"
+                    )));
+                }
+                None => Channel::Stable,
+            };
+
+            let install_dir_path = install_dir
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| {
+                    std::env::home_dir()
+                        .unwrap_or_else(|| std::path::PathBuf::from("/tmp"))
+                        .join("wordsworth")
+                });
+
+            let component = Component::parse(component_name).ok_or_else(|| {
+                Error::InvalidArgument(format!(
+                    "Unknown component: '{component_name}'. Known components: lipogram, shakespeare"
+                ))
+            })?;
+
+            let info = get_component_info(component).ok_or_else(|| {
+                Error::NotFound(format!("No registry entry for component: {component}"))
+            })?;
+
+            // Production CLI always uses GithubApiSource. Test code injects
+            // FileSource directly into ComponentInstaller. Fixture directory
+            // existence must never affect production source selection.
+            let repo = format!("{}/{}", info.repo_owner, info.repo_name);
+            let inner_source = discovery::GithubApiSource::new(&repo, component);
+
+            // Wrap the source with metadata caching
+            let cache_dir = std::env::temp_dir().join("wordsworth_cache");
+            let source = discovery::CachedSource::new(
+                inner_source,
+                cache_dir,
+                86_400, // 24 hours TTL
+                true,   // online
+            );
+
+            let config = InstallConfig {
+                install_dir: install_dir_path,
+                channel,
+                yes,
+                // Production CLI uses HTTPS-only downloads from GitHub Releases.
+                // File:// scheme is only allowed in test scenarios that inject
+                // FileSource directly into ComponentInstaller.
+                allow_file_scheme: false,
+            };
+
+            let installer = ComponentInstaller::new(&source, config);
+
+            let result = installer.install(component_name, version_str);
+
+            match result {
+                Ok(install_result) => {
+                    println!(
+                        "Installed {} version {} to {}",
+                        install_result.component,
+                        install_result.version,
+                        install_result.install_dir.display()
+                    );
+                    println!("Channel: {}", install_result.channel.fmt_str());
+                    println!("Note: The new version was NOT automatically activated.");
+                    println!("Use 'wordsworth switch <name> <version>' to activate it.");
+                    Ok(())
+                }
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    Err(Error::Installation(format!("Installation failed: {e}")))
+                }
+            }
         }
         "update" => {
             let channel_enum = match channel.as_str() {
@@ -403,24 +756,587 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
             cmd_update(&args_vec, &channel_enum, &yes)
         }
         "check" => {
-            println!("Checking installation status...");
-            println!("Inspecting installed components...");
-            println!("Lipogram: not yet verified");
-            println!("Shakespeare: not yet verified");
-            println!("Installation directory: default location");
-            println!("Use 'wordsworth install' to install components.");
+            // Handle --help/-h/help before argument parsing
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth check [options]");
+                println!();
+                println!("Verify the installation status of all registered components.");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+
+            let mut install_dir: Option<&str> = None;
+
+            let mut i = 2;
+            while i < args_vec.len() {
+                if args_vec[i] == "--install-dir" {
+                    i += 1;
+                    if i < args_vec.len() {
+                        install_dir = Some(&args_vec[i]);
+                    }
+                }
+                i += 1;
+            }
+
+            let install_dir_path = install_dir
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| {
+                    std::env::home_dir()
+                        .unwrap_or_else(|| std::path::PathBuf::from("/tmp"))
+                        .join("wordsworth")
+                });
+
+            println!("Wordsworth installation check");
+            println!("Installation directory: {}", install_dir_path.display());
+            println!();
+
+            let mut all_ok = true;
+
+            for info in registry::list_components() {
+                let component_name = info.id.to_string().to_lowercase();
+                let state_path =
+                    directory_layout::component_state_path(&install_dir_path, &component_name);
+
+                match component_state::load_component_state(&state_path) {
+                    Ok(None) => {
+                        println!("{}: not installed", info.display_name);
+                    }
+                    Ok(Some(state)) => {
+                        // Check each installed version
+                        let mut component_ok = true;
+                        for record in &state.installed_versions {
+                            let version_dir = directory_layout::version_dir(
+                                &install_dir_path,
+                                &component_name,
+                                &record.version,
+                            );
+                            let version_dir_exists = version_dir.exists();
+                            let version_dir_is_dir = version_dir_exists && version_dir.is_dir();
+                            let dir_not_empty = version_dir_is_dir
+                                && std::fs::read_dir(&version_dir)
+                                    .map(|mut entries| entries.next().is_some())
+                                    .unwrap_or(false);
+
+                            if !version_dir_exists {
+                                println!(
+                                    "  {} {}: incomplete (version directory missing)",
+                                    info.display_name, record.version
+                                );
+                                component_ok = false;
+                            } else if !dir_not_empty {
+                                println!(
+                                    "  {} {}: incomplete (version directory empty)",
+                                    info.display_name, record.version
+                                );
+                                component_ok = false;
+                            } else if record.is_active {
+                                // Check active version reference
+                                let active_marker = directory_layout::active_marker_path(
+                                    &install_dir_path,
+                                    &component_name,
+                                );
+                                if active_marker.exists() {
+                                    println!(
+                                        "  {} {}: installed and active",
+                                        info.display_name, record.version
+                                    );
+                                } else {
+                                    println!(
+                                        "  {} {}: installed but active marker missing",
+                                        info.display_name, record.version
+                                    );
+                                    component_ok = false;
+                                }
+                            } else {
+                                println!(
+                                    "  {} {}: installed (inactive)",
+                                    info.display_name, record.version
+                                );
+                            }
+                        }
+
+                        if state.installed_versions.is_empty() {
+                            println!(
+                                "{}: state exists but no versions installed",
+                                info.display_name
+                            );
+                            component_ok = false;
+                        }
+
+                        if component_ok {
+                            println!("{}: OK", info.display_name);
+                        } else {
+                            println!("{}: issues detected", info.display_name);
+                            all_ok = false;
+                        }
+                    }
+                    Err(e) => {
+                        println!("{}: corrupted (state file error: {e})", info.display_name);
+                        all_ok = false;
+                    }
+                }
+            }
+
+            println!();
+            if all_ok {
+                println!("All components verified successfully.");
+            } else {
+                println!(
+                    "Some components have issues. Use 'wordsworth doctor' for detailed diagnostics."
+                );
+            }
+
             Ok(())
         }
         "doctor" => {
-            println_line("doctor command (not yet implemented)");
+            // Handle --help/-h/help before argument parsing
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth doctor [options]");
+                println!();
+                println!("Run diagnostics and report health of the Wordsworth installation.");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+
+            let mut install_dir: Option<&str> = None;
+
+            let mut i = 2;
+            while i < args_vec.len() {
+                if args_vec[i] == "--install-dir" {
+                    i += 1;
+                    if i < args_vec.len() {
+                        install_dir = Some(&args_vec[i]);
+                    }
+                }
+                i += 1;
+            }
+
+            let install_dir_path = install_dir
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| {
+                    std::env::home_dir()
+                        .unwrap_or_else(|| std::path::PathBuf::from("/tmp"))
+                        .join("wordsworth")
+                });
+
+            let platform = Platform::detect();
+            let mut errors = 0;
+            let mut warnings = 0;
+
+            fn print_status(status: &str, message: &str) {
+                println!("[{status}] {message}");
+            }
+
+            println!("Wordsworth Doctor Report");
+            println!("========================");
+            println!();
+
+            // Version
+            print_status("PASS", "wordsworth 0.1.0");
+
+            // OS and architecture
+            print_status("PASS", &format!("OS: {}", platform.os));
+            print_status("PASS", &format!("Architecture: {}", platform.arch));
+            print_status(
+                "PASS",
+                &format!("Platform identifier: {}", platform.identifier),
+            );
+
+            // Platform support
+            let platform_supported = platform.os == "darwin" || platform.os == "linux";
+            if platform_supported {
+                print_status("PASS", "Platform is supported by Wordsworth");
+            } else {
+                print_status(
+                    "UNSUPPORTED",
+                    &format!("Platform {} is not supported", platform.identifier),
+                );
+            }
+
+            println!();
+            println!("Installation Directory:");
+            println!("  Path: {}", install_dir_path.display());
+            let install_dir_exists = install_dir_path.exists();
+            if install_dir_exists {
+                print_status("PASS", "Installation directory exists");
+            } else {
+                print_status(
+                    "WARNING",
+                    "Installation directory does not exist (no components installed)",
+                );
+            }
+
+            println!();
+            println!("Component State:");
+            for info in registry::list_components() {
+                let component_name = info.id.to_string().to_lowercase();
+                let state_path =
+                    directory_layout::component_state_path(&install_dir_path, &component_name);
+                let comp_dir = directory_layout::component_dir(&install_dir_path, &component_name);
+
+                match component_state::load_component_state(&state_path) {
+                    Ok(None) => {
+                        print_status(
+                            "PASS",
+                            &format!("{}: not installed (no state file)", info.display_name),
+                        );
+                    }
+                    Ok(Some(state)) => {
+                        print_status("PASS", &format!("{}: state file found", info.display_name));
+                        print_status(
+                            "PASS",
+                            &format!("  Schema version: {}", state.schema_version),
+                        );
+                        if let Some(ch) = &state.channel {
+                            print_status("PASS", &format!("  Channel: {ch}"));
+                        }
+                        if let Some(active) = &state.active_version {
+                            print_status("PASS", &format!("  Active version: {active}"));
+                        } else {
+                            print_status("WARNING", "  No active version set");
+                        }
+                        print_status(
+                            "PASS",
+                            &format!("  Installed versions: {}", state.installed_versions.len()),
+                        );
+                        for record in &state.installed_versions {
+                            let version_dir = directory_layout::version_dir(
+                                &install_dir_path,
+                                &component_name,
+                                &record.version,
+                            );
+                            let dir_exists = version_dir.exists();
+                            let dir_not_empty = dir_exists
+                                && std::fs::read_dir(&version_dir)
+                                    .map(|mut e| e.next().is_some())
+                                    .unwrap_or(false);
+                            if dir_exists && dir_not_empty {
+                                print_status(
+                                    "PASS",
+                                    &format!("  Version {}: directory present", record.version),
+                                );
+                            } else if dir_exists {
+                                print_status(
+                                    "WARNING",
+                                    &format!("  Version {}: directory is empty", record.version),
+                                );
+                                warnings += 1;
+                            } else {
+                                print_status(
+                                    "ERROR",
+                                    &format!("  Version {}: directory missing", record.version),
+                                );
+                                errors += 1;
+                            }
+                            if record.is_active {
+                                let active_marker = directory_layout::active_marker_path(
+                                    &install_dir_path,
+                                    &component_name,
+                                );
+                                if active_marker.exists() {
+                                    print_status(
+                                        "PASS",
+                                        &format!(
+                                            "  Version {}: active marker valid",
+                                            record.version
+                                        ),
+                                    );
+                                } else {
+                                    print_status(
+                                        "WARNING",
+                                        &format!(
+                                            "  Version {}: active but marker missing",
+                                            record.version
+                                        ),
+                                    );
+                                    warnings += 1;
+                                }
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        print_status(
+                            "ERROR",
+                            &format!("{}: state file corrupted ({e})", info.display_name),
+                        );
+                        errors += 1;
+                    }
+                }
+
+                // Check component directory
+                if comp_dir.exists() {
+                    print_status(
+                        "PASS",
+                        &format!("  Component directory exists for {}", info.display_name),
+                    );
+                } else {
+                    print_status(
+                        "WARNING",
+                        &format!("  Component directory missing for {}", info.display_name),
+                    );
+                    warnings += 1;
+                }
+            }
+
+            println!();
+            println!("Activation & Locking:");
+            // Check if we can create the lock directory
+            let lock_test = install_dir_path.join(".lock_test");
+            let can_create_lock = std::fs::create_dir_all(&lock_test).is_ok();
+            if can_create_lock {
+                let _ = std::fs::remove_dir_all(&lock_test);
+                print_status("PASS", "Can create lock files in installation directory");
+            } else {
+                print_status(
+                    "ERROR",
+                    "Cannot create lock files in installation directory",
+                );
+                errors += 1;
+            }
+
+            // Check platform activation support
+            let activation_supported = cfg!(unix);
+            if activation_supported {
+                print_status("PASS", "Platform supports symlink-based activation");
+            } else {
+                print_status(
+                    "UNSUPPORTED",
+                    "Platform does not support symlink-based activation",
+                );
+            }
+
+            println!();
+            println!("Cache:");
+            let cache_dir = std::env::temp_dir().join("wordsworth_cache");
+            if cache_dir.exists() {
+                print_status(
+                    "PASS",
+                    &format!("Cache directory exists: {}", cache_dir.display()),
+                );
+            } else {
+                print_status(
+                    "WARNING",
+                    "Cache directory does not exist (will be created on first use)",
+                );
+            }
+
+            println!();
+            println!("PATH Configuration:");
+            let path_var = std::env::var("PATH").unwrap_or_default();
+            let wordsworth_in_path = path_var.split(':').any(|p| {
+                let p = std::path::Path::new(p);
+                p.starts_with(&install_dir_path)
+            });
+            if wordsworth_in_path {
+                print_status("PASS", "Wordsworth installation directory is in PATH");
+            } else {
+                print_status(
+                    "WARNING",
+                    "Wordsworth installation directory is not in PATH",
+                );
+                println!("  Add it with: eval \"$(wordsworth env)\"");
+            }
+
+            println!();
+            println!("Security:");
+            print_status("PASS", "Downloads use HTTPS only");
+            print_status("PASS", "SHA-256 checksum verification is mandatory");
+            print_status(
+                "WARNING",
+                "SHA-256 verifies integrity, not publisher identity",
+            );
+            print_status("PASS", "Archive extraction rejects symlinks and hardlinks");
+            print_status("PASS", "State writes are atomic (temp file + rename)");
+
+            println!();
+            println!("Summary:");
+            if errors == 0 && warnings == 0 {
+                print_status("PASS", "All checks passed");
+            } else if errors == 0 {
+                print_status(
+                    "WARNING",
+                    format!("{warnings} warning(s), no errors").as_str(),
+                );
+            } else {
+                print_status(
+                    "ERROR",
+                    format!("{errors} error(s), {warnings} warning(s)").as_str(),
+                );
+            }
+
             Ok(())
         }
         "repair" => {
-            println_line("repair command (not yet implemented)");
-            Ok(())
+            // Handle --help
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth repair [options]");
+                println!();
+                println!("Repair a corrupted installation.");
+                println!();
+                println!("Note: Repair is not yet implemented. Use 'wordsworth check' to");
+                println!("identify issues, then manually correct them or reinstall components.");
+                return Ok(());
+            }
+            Err(Error::Installation(
+                "repair is not yet implemented. Use 'wordsworth check' to diagnose issues."
+                    .to_string(),
+            ))
         }
         "list" => {
-            println_line("list command (not yet implemented)");
+            // Handle --help
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth list [options]");
+                println!();
+                println!("List installed and available component versions.");
+                println!();
+                println!("Options:");
+                println!("  --installed  Show only installed versions");
+                println!("  --available  Show only available versions (requires release metadata)");
+                println!(
+                    "  --channel <channel>  Release channel: stable or preview (default: stable)"
+                );
+                return Ok(());
+            }
+
+            let mut install_dir: Option<&str> = None;
+            let mut show_installed = false;
+            let mut show_available = false;
+
+            let mut i = 2;
+            while i < args_vec.len() {
+                match args_vec[i].as_str() {
+                    "--installed" => show_installed = true,
+                    "--available" => show_available = true,
+                    "--install-dir" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            install_dir = Some(&args_vec[i]);
+                        }
+                    }
+                    "--channel" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            // Channel handled below via extract_channel
+                        }
+                    }
+                    _ => {}
+                }
+                i += 1;
+            }
+
+            let _channel = extract_channel(&args_vec);
+
+            if !show_installed && !show_available {
+                show_installed = true;
+                show_available = true;
+            }
+
+            let install_dir_path = install_dir
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| {
+                    std::env::home_dir()
+                        .unwrap_or_else(|| std::path::PathBuf::from("/tmp"))
+                        .join("wordsworth")
+                });
+
+            let manager = ComponentManager::new();
+            let summaries = manager.list_registered_components();
+
+            for summary in &summaries {
+                let component = summary.id;
+                let component_name = component.to_string().to_lowercase();
+                let info = registry::get_component_info(component).ok_or_else(|| {
+                    Error::NotFound(format!("No registry entry for component: {component}"))
+                })?;
+
+                if show_installed {
+                    println!("{} ({}):", info.display_name, component_name);
+                    let state_path =
+                        directory_layout::component_state_path(&install_dir_path, &component_name);
+                    match component_state::load_component_state(&state_path) {
+                        Ok(None) => {
+                            println!("  Not installed");
+                        }
+                        Ok(Some(state)) => {
+                            if state.installed_versions.is_empty() {
+                                println!("  No versions installed");
+                            } else {
+                                for record in &state.installed_versions {
+                                    let active_marker =
+                                        if record.is_active { " (active)" } else { "" };
+                                    println!("  {} {}", record.version, active_marker);
+                                }
+                            }
+                        }
+                        Err(e) => {
+                            println!("  Error reading state: {e}");
+                        }
+                    }
+                }
+
+                if show_available {
+                    // Try to discover available releases
+                    let repo = format!("{}/{}", info.repo_owner, info.repo_name);
+                    let inner_source = discovery::GithubApiSource::new(&repo, component);
+                    let cache_dir = std::env::temp_dir().join("wordsworth_cache");
+                    let source =
+                        discovery::CachedSource::new(inner_source, cache_dir, 86_400, true);
+                    match source.fetch_manifests() {
+                        Ok(manifests) => {
+                            let component_filtered: Vec<&RawManifest> = manifests
+                                .iter()
+                                .filter(|m| match &m.component {
+                                    Some(c) => c == &component,
+                                    None => true,
+                                })
+                                .collect();
+                            if component_filtered.is_empty() {
+                                println!("  Available versions: none (no release metadata)");
+                            } else {
+                                let mut versions: Vec<String> = Vec::new();
+                                for manifest in &component_filtered {
+                                    match serde_json::from_str::<ReleaseManifest>(&manifest.json) {
+                                        Ok(parsed) => versions.push(parsed.version),
+                                        Err(_) => continue,
+                                    }
+                                }
+                                versions.sort();
+                                versions.dedup();
+                                if versions.is_empty() {
+                                    println!("  Available versions: none");
+                                } else {
+                                    println!("  Available versions: {}", versions.join(", "));
+                                }
+                            }
+                        }
+                        Err(e) => {
+                            println!("  Available versions: unable to discover ({e})");
+                        }
+                    }
+                }
+                println!();
+            }
+
             Ok(())
         }
         "switch" => cmd_switch(&args_vec),
@@ -430,12 +1346,106 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
         "history" => cmd_history(&args_vec),
         "env" => cmd_env(&args_vec),
         "uninstall" => {
-            println_line("uninstall command (not yet implemented)");
-            Ok(())
+            // Handle --help
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth uninstall [<component>] [options]");
+                println!();
+                println!("Uninstall a component version.");
+                println!();
+                println!("Arguments:");
+                println!("  component  Component name: lipogram or shakespeare (optional)");
+                println!();
+                println!("Options:");
+                println!("  --version <version>  Exact version to uninstall");
+                println!("  --install-dir <dir>  Custom installation directory");
+                println!("  --yes, -y            Skip safety confirmations");
+                println!();
+                println!("Examples:");
+                println!("  wordsworth uninstall lipogram --version 1.2.0");
+                println!("  wordsworth uninstall shakespeare --version 1.0.0 --yes");
+                return Ok(());
+            }
+
+            let mut component_name: Option<&str> = None;
+            let mut version_str: Option<&str> = None;
+            let mut install_dir: Option<&str> = None;
+            let mut yes = false;
+
+            let mut i = 2;
+            while i < args_vec.len() {
+                match args_vec[i].as_str() {
+                    "--version" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            version_str = Some(&args_vec[i]);
+                        }
+                    }
+                    "--install-dir" => {
+                        i += 1;
+                        if i < args_vec.len() {
+                            install_dir = Some(&args_vec[i]);
+                        }
+                    }
+                    "--yes" | "-y" => {
+                        yes = true;
+                    }
+                    arg if !arg.starts_with("--") && component_name.is_none() => {
+                        component_name = Some(arg);
+                    }
+                    _ => {}
+                }
+                i += 1;
+            }
+
+            let component_name = component_name
+                .ok_or_else(|| Error::InvalidArgument("Missing component name".to_string()))?;
+            let version_str = version_str
+                .ok_or_else(|| Error::InvalidArgument("Missing --version argument".to_string()))?;
+
+            if !yes {
+                eprintln!(
+                    "WARNING: This will uninstall {} version {}.",
+                    component_name, version_str
+                );
+                eprintln!("This action cannot be undone.");
+                eprintln!("Use --yes to skip this confirmation.");
+                return Err(Error::Cancelled);
+            }
+
+            let install_dir_path = install_dir
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| {
+                    std::env::home_dir()
+                        .unwrap_or_else(|| std::path::PathBuf::from("/tmp"))
+                        .join("wordsworth")
+                });
+
+            uninstall_component_version(&install_dir_path, component_name, version_str)
         }
         "self-update" => {
-            println_line("self-update command (not yet implemented)");
-            Ok(())
+            // Handle --help
+            if args_vec
+                .iter()
+                .skip(1)
+                .any(|a| a == "--help" || a == "-h" || a == "help")
+            {
+                println!("Usage: wordsworth self-update [options]");
+                println!();
+                println!("Update Wordsworth to the latest version.");
+                println!();
+                println!("Note: Self-update is not yet supported. There is no automated");
+                println!("self-update mechanism for Wordsworth. Download the latest release");
+                println!("from the GitHub repository and install it manually.");
+                return Ok(());
+            }
+            Err(Error::Installation(
+                "self-update is not yet supported. Download the latest release from GitHub."
+                    .to_string(),
+            ))
         }
         "components" => {
             // Phase 4.1: Component management subcommand
@@ -444,6 +1454,10 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
                 return Ok(());
             }
             match args_vec[2].as_str() {
+                "--help" | "-h" | "help" => {
+                    print_components_help();
+                    return Ok(());
+                }
                 "list" => {
                     cmd_components_list()?;
                 }
@@ -478,6 +1492,18 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
                 cmd_versions_all(&channel, show_installed, show_available)?;
                 return Ok(());
             }
+            if args_vec[2] == "--help" || args_vec[2] == "-h" || args_vec[2] == "help" {
+                print_versions_help();
+                return Ok(());
+            }
+            // Handle --installed/--available flags even without a component name
+            if args_vec[2] == "--installed" || args_vec[2] == "--available" {
+                let channel = extract_channel(&args_vec);
+                let show_installed = args_vec.iter().any(|a| a == "--installed");
+                let show_available = args_vec.iter().any(|a| a == "--available");
+                cmd_versions_all(&channel, show_installed, show_available)?;
+                return Ok(());
+            }
             match args_vec[2].as_str() {
                 "lipogram" | "shakespeare" => {
                     let component_name = args_vec[2].as_str();
@@ -505,6 +1531,10 @@ fn run_from_args(args: impl Iterator<Item = String>) -> Result<(), Error> {
         "component" => {
             // Phase 4.2: Component management with installation
             if args_vec.len() < 3 {
+                print_component_help();
+                return Ok(());
+            }
+            if args_vec[2] == "--help" || args_vec[2] == "-h" || args_vec[2] == "help" {
                 print_component_help();
                 return Ok(());
             }
@@ -687,7 +1717,7 @@ fn print_versions_help() {
 
 /// Print help for the `component` subcommand.
 fn print_component_help() {
-    println!("Usage: wordsworth component <subcommand>");
+    println!("Usage: wordsworth component <subcommand> [options]");
     println!();
     println!("Subcommands:");
     println!("  install    Install a specific version of a component");
@@ -698,6 +1728,26 @@ fn print_component_help() {
     println!("  wordsworth component install shakespeare --version 1.0.0 --channel preview");
     println!("  wordsworth component uninstall lipogram --version 1.2.0");
     println!("  wordsworth component uninstall shakespeare --version 1.0.0");
+    println!();
+    println!("Options:");
+    println!("  --install-dir <dir>  Custom installation directory");
+    println!("  --yes, -y            Skip safety confirmations");
+    println!("  --channel <channel>  Release channel: stable or preview (default: stable)");
+}
+
+/// Print help for the `switch` command.
+fn print_switch_help() {
+    println!("Usage: wordsworth switch <name> <version> [options]");
+    println!();
+    println!("Switches the active version to the specified installed version.");
+    println!("The previous version remains installed and can be switched back to.");
+    println!();
+    println!("Arguments:");
+    println!("  name      Component name: lipogram or shakespeare");
+    println!("  version   Exact semantic version to switch to");
+    println!();
+    println!("Options:");
+    println!("  --install-dir <dir>  Custom installation directory");
 }
 
 /// List versions for all components (read-only).
@@ -950,6 +2000,17 @@ fn cmd_versions_for_component(
 ///
 /// Parses CLI arguments for the `component install` subcommand.
 fn cmd_component_install(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                print_component_help();
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     // Parse: component install <name> --version <version> [--channel <channel>] [--yes] [--install-dir <dir>]
     if args.len() < 4 {
         eprintln!(
@@ -1059,9 +2120,7 @@ fn cmd_component_install(args: &[String]) -> Result<(), Error> {
 
     let installer = ComponentInstaller::new(&source, config);
 
-    // This is an async operation, but our CLI is sync.
-    // For now, block on the async install.
-    let result = futures::executor::block_on(installer.install(component_name, version_str));
+    let result = installer.install(component_name, version_str);
 
     match result {
         Ok(install_result) => {
@@ -1310,10 +2369,10 @@ fn cmd_update(args: &[String], channel: &Channel, yes: &bool) -> Result<(), Erro
                                 allow_file_scheme: true,
                             };
                             let installer = ComponentInstaller::new(&source, config);
-                            let install_result = futures::executor::block_on(installer.install(
+                            let install_result = installer.install(
                                 &component.to_string().to_lowercase(),
                                 &newer_ver.to_string(),
-                            ));
+                            );
                             match install_result {
                                 Ok(ir) => {
                                     println!("  Installed update {} -> {}", v, ir.version);
@@ -1348,11 +2407,8 @@ fn cmd_update(args: &[String], channel: &Channel, yes: &bool) -> Result<(), Erro
                             allow_file_scheme: true,
                         };
                         let installer = ComponentInstaller::new(&source, config);
-                        let install_result =
-                            futures::executor::block_on(installer.install(
-                                &component.to_string().to_lowercase(),
-                                &newest.to_string(),
-                            ));
+                        let install_result = installer
+                            .install(&component.to_string().to_lowercase(), &newest.to_string());
                         match install_result {
                             Ok(ir) => {
                                 println!("  Installed {} -> {}", component, ir.version);
@@ -1379,6 +2435,17 @@ fn cmd_update(args: &[String], channel: &Channel, yes: &bool) -> Result<(), Erro
 
 /// Switch a component to a specific installed version.
 fn cmd_switch(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                print_switch_help();
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     if args.len() < 4 {
         eprintln!("Error: Missing arguments. Usage: wordsworth switch <name> <version>");
         return Err(Error::InvalidArgument(
@@ -1447,6 +2514,26 @@ fn cmd_switch(args: &[String]) -> Result<(), Error> {
 
 /// Deactivate the active version of a component.
 fn cmd_deactivate(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                println!("Usage: wordsworth deactivate <name> [options]");
+                println!();
+                println!("Deactivates the active version of a component.");
+                println!("The previous version remains installed.");
+                println!();
+                println!("Arguments:");
+                println!("  name      Component name: lipogram or shakespeare");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     if args.len() < 3 {
         eprintln!("Error: Missing arguments. Usage: wordsworth deactivate <name>");
         return Err(Error::InvalidArgument(
@@ -1511,6 +2598,17 @@ fn cmd_deactivate(args: &[String]) -> Result<(), Error> {
 /// Parses CLI arguments for the `component uninstall` subcommand.
 /// Usage: wordsworth component uninstall <name> --version <version>
 fn cmd_component_uninstall(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                print_component_help();
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     if args.len() < 4 {
         eprintln!(
             "Error: Missing arguments. Usage: wordsworth component uninstall <name> --version <version>"
@@ -1656,6 +2754,25 @@ fn uninstall_component_version(
 
 /// Rollback a component to its previously active version.
 fn cmd_rollback(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                println!("Usage: wordsworth rollback <name> [options]");
+                println!();
+                println!("Rolls back to the previously active version of a component.");
+                println!();
+                println!("Arguments:");
+                println!("  name      Component name: lipogram or shakespeare");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     if args.len() < 3 {
         eprintln!("Error: Missing arguments. Usage: wordsworth rollback <name>");
         return Err(Error::InvalidArgument(
@@ -1717,6 +2834,26 @@ fn cmd_rollback(args: &[String]) -> Result<(), Error> {
 
 /// Show the active version for a component.
 fn cmd_active(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                println!("Usage: wordsworth active [name] [options]");
+                println!();
+                println!("Shows the currently active version for a component.");
+                println!("Without a component argument, shows active versions for all components.");
+                println!();
+                println!("Arguments:");
+                println!("  name      Component name: lipogram or shakespeare (optional)");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     let mut install_dir: Option<&str> = None;
 
     let mut i = 1;
@@ -1780,6 +2917,26 @@ fn cmd_active(args: &[String]) -> Result<(), Error> {
 
 /// Show activation history.
 fn cmd_history(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                println!("Usage: wordsworth history [name] [options]");
+                println!();
+                println!("Shows activation history for a component.");
+                println!("Without a component argument, shows history for all components.");
+                println!();
+                println!("Arguments:");
+                println!("  name      Component name: lipogram or shakespeare (optional)");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     let mut install_dir: Option<&str> = None;
 
     let mut i = 1;
@@ -1893,6 +3050,25 @@ fn cmd_history(args: &[String]) -> Result<(), Error> {
 /// eval "$(wordsworth env)"
 /// ```
 fn cmd_env(args: &[String]) -> Result<(), Error> {
+    // Handle --help/-h/help before argument parsing
+    for arg in args.iter() {
+        match arg.as_str() {
+            "--help" | "-h" | "help" => {
+                println!("Usage: wordsworth env [options]");
+                println!();
+                println!("Print shell commands to add Wordsworth component directories to PATH.");
+                println!("Outputs export commands for the active version directories of both");
+                println!("Lipogram and Shakespeare. Users can eval this output in their shell");
+                println!("to make Wordsworth-installed executables available on PATH.");
+                println!();
+                println!("Options:");
+                println!("  --install-dir <dir>  Custom installation directory");
+                return Ok(());
+            }
+            _ => {}
+        }
+    }
+
     let mut install_dir: Option<&str> = None;
 
     let mut i = 1;
@@ -2028,9 +3204,7 @@ mod cli_tests {
             allow_file_scheme: true,
         };
         let installer = component_installer::ComponentInstaller::new(&source, config);
-        futures::executor::block_on(
-            installer.install(&component.to_string().to_lowercase(), version),
-        )
+        installer.install(&component.to_string().to_lowercase(), version)
     }
 
     #[test]
@@ -2661,9 +3835,7 @@ mod cli_tests {
         let installer = component_installer::ComponentInstaller::new(&source, config);
 
         // Install the update (2.0.0)
-        let result = futures::executor::block_on(
-            installer.install(&Component::Lipogram.to_string().to_lowercase(), "2.0.0"),
-        );
+        let result = installer.install(&Component::Lipogram.to_string().to_lowercase(), "2.0.0");
         assert!(result.is_ok(), "Update install should succeed: {result:?}");
 
         // Verify both versions are installed

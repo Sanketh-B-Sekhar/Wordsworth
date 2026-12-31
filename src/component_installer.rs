@@ -171,7 +171,7 @@ impl<'a> ComponentInstaller<'a> {
     /// Returns an error if the component is unknown, the version is
     /// invalid, the release cannot be resolved, or any installation
     /// step fails.
-    pub async fn install(
+    pub fn install(
         &self,
         component_name: &str,
         version_str: &str,
@@ -422,7 +422,7 @@ impl<'a> ComponentInstaller<'a> {
 /// This is a convenience function for testing and for installations
 /// where release metadata is available as local fixture files.
 #[allow(dead_code)]
-pub async fn install_from_file_source(
+pub fn install_from_file_source(
     manifest_dir: &Path,
     install_dir: &Path,
     component_name: &str,
@@ -441,7 +441,7 @@ pub async fn install_from_file_source(
     };
 
     let installer = ComponentInstaller::new(&source, config);
-    installer.install(component_name, version_str).await
+    installer.install(component_name, version_str)
 }
 
 #[cfg(test)]
@@ -687,7 +687,7 @@ mod tests {
         };
         let installer = ComponentInstaller::new(&source, config);
 
-        let result = futures::executor::block_on(installer.install("lipogram", "1.0.0"));
+        let result = installer.install("lipogram", "1.0.0");
         assert!(result.is_ok(), "Install should succeed: {result:?}");
         let result = result.unwrap();
         assert_eq!(result.component, Component::Lipogram);
@@ -744,11 +744,11 @@ mod tests {
         let installer = ComponentInstaller::new(&source, config);
 
         // Install first time
-        let result = futures::executor::block_on(installer.install("lipogram", "1.0.0"));
+        let result = installer.install("lipogram", "1.0.0");
         assert!(result.is_ok(), "First install should succeed: {result:?}");
 
         // Install same version again - should fail
-        let result = futures::executor::block_on(installer.install("lipogram", "1.0.0"));
+        let result = installer.install("lipogram", "1.0.0");
         assert!(result.is_err(), "Installing same version should fail");
         match result.unwrap_err() {
             InstallError::AlreadyInstalled { component, version } => {
@@ -781,11 +781,11 @@ mod tests {
         let installer = ComponentInstaller::new(&source, config);
 
         // Install version 1.0.0 first
-        let result = futures::executor::block_on(installer.install("lipogram", "1.0.0"));
+        let result = installer.install("lipogram", "1.0.0");
         assert!(result.is_ok(), "Install 1.0.0 should succeed: {result:?}");
 
         // Install version 2.0.0 second
-        let result = futures::executor::block_on(installer.install("lipogram", "2.0.0"));
+        let result = installer.install("lipogram", "2.0.0");
         assert!(result.is_ok(), "Install 2.0.0 should succeed: {result:?}");
 
         // Verify both versions are installed
@@ -826,7 +826,7 @@ mod tests {
         };
         let installer = ComponentInstaller::new(&source, config);
 
-        let result = futures::executor::block_on(installer.install("unknown", "1.0.0"));
+        let result = installer.install("unknown", "1.0.0");
         assert!(result.is_err(), "Install unknown component should fail");
         match result.unwrap_err() {
             InstallError::UnknownComponent(s) => {
@@ -857,7 +857,7 @@ mod tests {
         };
         let installer = ComponentInstaller::new(&source, config);
 
-        let result = futures::executor::block_on(installer.install("lipogram", "not-a-version"));
+        let result = installer.install("lipogram", "not-a-version");
         assert!(result.is_err(), "Install invalid version should fail");
         match result.unwrap_err() {
             InstallError::InvalidVersion(_) => {}
@@ -920,8 +920,7 @@ mod tests {
         };
         let installer = ComponentInstaller::new(&source, config);
 
-        let result =
-            futures::executor::block_on(installer.install("lipogram", "0.0.1-empty-checksum"));
+        let result = installer.install("lipogram", "0.0.1-empty-checksum");
         assert!(result.is_err(), "Install with empty checksum should fail");
         match result.unwrap_err() {
             InstallError::ChecksumMismatch { expected, actual } => {
@@ -989,8 +988,7 @@ mod tests {
         };
         let installer = ComponentInstaller::new(&source, config);
 
-        let result =
-            futures::executor::block_on(installer.install("lipogram", "0.0.1-bad-checksum"));
+        let result = installer.install("lipogram", "0.0.1-bad-checksum");
         assert!(
             result.is_err(),
             "Install with mismatched checksum should fail"

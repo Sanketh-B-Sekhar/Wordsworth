@@ -25,9 +25,10 @@ The project is organized as a single Rust crate (`wordsworth`) with internally s
   discovery.rs             # Release discovery (GitHub API, file fixtures)
   download.rs              # Download management with integrity verification
   extraction.rs            # Secure archive extraction (path traversal prevention)
-  installation.rs          # 10-step installation workflow engine
+  component_installer.rs   # Exact-version installation engine (sync, no Tokio)
   installation_state.rs    # Installation state persistence (atomic, transitions)
   manifest.rs              # Release manifest parsing and validation
+  activation.rs            # Activation/switching/rollback/history with OS-level flock
   safe_activation.rs       # Platform activation, symlink safety, rollback
   asset.rs                 # Release asset representation
   errors.rs                # Structured error types
