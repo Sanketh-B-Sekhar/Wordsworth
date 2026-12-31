@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "version": "1.0.0",
+  "released": "2024-01-01",
+  "url": "file:///Users/apple/Documents/Wordsworth/tests/fixtures/archives/lipogram-1.0.0-macos-arm64.tar.gz",
+  "signature": null,
+  "linux_x86_64": {
+    "url": "",
+    "platform": "linux",
+    "arch": "x86_64",
+    "checksum": "",
+    "size": 0
+  },
+  "linux_arm64": {
+    "url": "",
+    "platform": "linux",
+    "arch": "arm64",
+    "checksum": "",
+    "size": 0
+  },
+  "macos_x86_64": {
+    "url": "",
+    "platform": "macos",
+    "arch": "x86_64",
+    "checksum": "",
+    "size": 0
+  },
+  "macos_arm64": {
+    "url": "file:///Users/apple/Documents/Wordsworth/tests/fixtures/archives/lipogram-1.0.0-macos-arm64.tar.gz",
+    "platform": "macos",
+    "arch": "arm64",
+    "checksum": "d8e42e7cd500c16035cbb73c1894269a1bfd28f39cb6ca5a9d3d89df6be7d59d",
+    "size": 516
+  },
+  "windows_x86_64": {
+    "url": "",
+    "platform": "windows",
+    "arch": "x86_64",
+    "checksum": "",
+    "size": 0
+  },
+  "windows_arm64": {
+    "url": "",
+    "platform": "windows",
+    "arch": "arm64",
+    "checksum": "",
+    "size": 0
+  }
+}

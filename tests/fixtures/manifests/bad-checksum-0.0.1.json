@@ -1,0 +1,48 @@
+{
+  "linux_arm64": {
+    "arch": "",
+    "checksum": "",
+    "platform": "",
+    "size": 0,
+    "url": ""
+  },
+  "linux_x86_64": {
+    "arch": "",
+    "checksum": "",
+    "platform": "",
+    "size": 0,
+    "url": ""
+  },
+  "macos_arm64": {
+    "arch": "arm64",
+    "checksum": "0000000000000000000000000000000000000000000000000000000000000000",
+    "platform": "macos",
+    "size": 516,
+    "url": "file:///Users/apple/Documents/Wordsworth/tests/fixtures/archives/lipogram-1.0.0-macos-arm64.tar.gz"
+  },
+  "macos_x86_64": {
+    "arch": "",
+    "checksum": "",
+    "platform": "",
+    "size": 0,
+    "url": ""
+  },
+  "released": "2024-01-01",
+  "schema_version": "1.0.0",
+  "url": "file:///tmp/nonexistent.tar.gz",
+  "version": "0.0.1-bad-checksum",
+  "windows_arm64": {
+    "arch": "",
+    "checksum": "",
+    "platform": "",
+    "size": 0,
+    "url": ""
+  },
+  "windows_x86_64": {
+    "arch": "",
+    "checksum": "",
+    "platform": "",
+    "size": 0,
+    "url": ""
+  }
+}

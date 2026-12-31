@@ -1,0 +1,64 @@
+name: Build Release Artifacts
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # macOS ARM64
+          - os: macos-14
+            target: aarch64-apple-darwin
+            artifact_name: wordsworth-macos-arm64
+          # macOS x86_64
+          - os: macos-14
+            target: x86_64-apple-darwin
+            artifact_name: wordsworth-macos-x86_64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          target: ${{ matrix.target }}
+          profile: minimal
+          override: true
+
+      - name: Build release
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Verify binary runs
+        run: |
+          ./target/${{ matrix.target }}/release/wordsworth --help
+
+      - name: Strip binary
+        run: strip target/${{ matrix.target }}/release/wordsworth
+
+      - name: Rename artifact
+        run: cp target/${{ matrix.target }}/release/wordsworth ${{ matrix.artifact_name }}
+
+      - name: Generate SHA256 checksum
+        run: shasum -a 256 ${{ matrix.artifact_name }} > ${{ matrix.artifact_name }}.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordsworth-${{ matrix.target }}
+          path: |
+            ${{ matrix.artifact_name }}
+            ${{ matrix.artifact_name }}.sha256
+          retention-days: 30
+
+  # Linux builds would require cross-compilation toolchain with OpenSSL
+  # Windows builds would require MSVC linker/crt
+  # These targets are documented as "compile-verified only" in the release notes.

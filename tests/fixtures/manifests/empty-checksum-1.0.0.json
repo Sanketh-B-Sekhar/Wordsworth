@@ -1,0 +1,13 @@
+{
+  "macos_arm64": {
+    "arch": "arm64",
+    "checksum": "",
+    "platform": "macos",
+    "size": 0,
+    "url": ""
+  },
+  "released": "2024-01-01",
+  "schema_version": "1.0.0",
+  "url": "file:///tmp/nonexistent.tar.gz",
+  "version": "1.0.0"
+}

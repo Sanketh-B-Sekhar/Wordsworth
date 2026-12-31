@@ -1,0 +1,27 @@
+Wordsworth - the official installation and toolchain manager for the Lipogram programming language
+
+Usage: wordsworth <command> [options]
+
+Commands:
+  install      Install or update Lipogram and/or Shakespeare
+  update       Check for and install available updates
+  check        Check the current state of the installation
+  doctor       Run diagnostics and report health
+  repair       Repair a corrupted installation
+  list         List installed and available versions
+  switch       Switch between installed versions (Phase 4.3)
+  uninstall    Uninstall Lipogram and/or Shakespeare
+  self-update  Update Wordsworth to the latest version
+  components   List and query registered components (Phase 4.1)
+  versions     List installed and available component versions (Phase 4.2)
+  component    Component version management (Phase 4.2)
+  deactivate   Deactivate a component's active version (Phase 4.3)
+  rollback     Rollback to a previously active version (Phase 4.3)
+  active       Show active component versions (Phase 4.3)
+  history      Show activation history (Phase 4.3)
+  help         Print this help message or help for a specific command
+
+Options:
+  --yes, -y                Skip safety confirmations
+  --channel <channel>      Release channel: "stable" or "preview"
+  --install-dir <dir>      Custom installation directory
